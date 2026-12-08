@@ -1,7 +1,4 @@
 <?php
-//Protocol Corporation Ltda.
-//https://github.com/ProtocolLive/StbModuleTalkAs
-
 namespace ProtocolLive\StbModuleTalkAs;
 use ProtocolLive\SimpleTelegramBot\StbInterfaces\StbModuleInterface;
 use ProtocolLive\SimpleTelegramBot\StbObjects\{
@@ -25,7 +22,9 @@ use ProtocolLive\TelegramBotLibrary\TgObjects\{
 };
 
 /**
- * @version 2024.10.07.00
+ * @author Protocol Corporation Ltda.
+ * @link https://github.com/ProtocolLive/StbModuleTalkAs
+ * @version 2026.12.08.00
  */
 abstract class TalkAs
 extends StbModuleHelper
@@ -66,7 +65,7 @@ implements StbModuleInterface{
     DebugTrace();
     $to = $Db->VariableGetValue('Talk', __CLASS__, $Webhook->Data->User->Id);
     $Db->VariableDel('Talk', null, __CLASS__, $Webhook->Data->User->Id);
-    $Db->VariableDel('Talk', null, __CLASS__, $to);
+    $Db->VariableDel('Talk', null, __CLASS__, (int)$to);
     $Db->VariableDel('LastMsg', null, __CLASS__, $Webhook->Data->User->Id);
     $Bot->TextSend(
       $Webhook->Data->User->Id,
@@ -105,14 +104,14 @@ implements StbModuleInterface{
     StbDatabase $Db,
   ):void{
     DebugTrace();
-    if($Db->ChatGet($Webhook->Parameters) === null):
+    if($Db->ChatGet((int)$Webhook->Parameters) === null):
       $Bot->TextSend(
         $Webhook->Data->User->Id,
         '⚠️ Usuário não encontrado ou não iniciou o bot'
       );
     endif;
     $Db->VariableSet('Talk', $Webhook->Parameters, __CLASS__, $Webhook->Data->User->Id);
-    $Db->VariableSet('Talk', $Webhook->Data->User->Id, __CLASS__, $Webhook->Parameters);
+    $Db->VariableSet('Talk', $Webhook->Data->User->Id, __CLASS__, (int)$Webhook->Parameters);
     $user = $Bot->ChatGet($Webhook->Parameters);
     $nome = $user->Name;
     if($user->NameLast !== null):
@@ -156,7 +155,7 @@ implements StbModuleInterface{
         }catch(TblException){}
         return true;
       endif;
-      $id = $Bot->MessageCopy($Webhook->Data->User->Id, $Webhook->Data->Id, $to);
+      $id = $Bot->MessageCopy($Webhook->Data->User->Id, $Webhook->Data->Id, (int)$to);
       $Bot->TextSend(
         $Webhook->Data->User->Id,
         'Id: <code>' . $id . '</code>',
